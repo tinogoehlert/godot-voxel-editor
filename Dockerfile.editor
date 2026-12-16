@@ -17,7 +17,7 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
     libx11-dev libxcursor-dev libxinerama-dev libgl1-mesa-dev libglu1-mesa-dev \
     libasound2-dev libpulse-dev libudev-dev libxi-dev libxrandr-dev \
     libwayland-dev libwayland-bin \
-    mingw-w64 dotnet-sdk-8.0 \
+    mingw-w64 dotnet-sdk-10.0 \
     && rm -rf /var/lib/apt/lists/* \
     && update-alternatives --set x86_64-w64-mingw32-gcc /usr/bin/x86_64-w64-mingw32-gcc-posix \
     && update-alternatives --set x86_64-w64-mingw32-g++ /usr/bin/x86_64-w64-mingw32-g++-posix

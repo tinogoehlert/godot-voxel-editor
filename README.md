@@ -16,7 +16,7 @@ The versions are pinned in [engine.env](engine.env).
 ## Prebuilt image
 
 ```sh
-docker pull ghcr.io/tinogoehlert/godot-voxel-editor:4.7.2-stable
+docker pull ghcr.io/tinogoehlert/godot-voxel-editor:4.8-stable
 ```
 
 The tag is the `GODOT_TAG` from `engine.env`. The image is built by the `editor-image` workflow (manual trigger).
