@@ -62,6 +62,7 @@ jobs:
     runs-on: macos-latest
     env:
       SCONS_FLAGS: module_mono_enabled=yes production=yes lto=none
+      MOLTENVK_VERSION: v1.4.2
     steps:
       - uses: actions/checkout@v7
       - name: Load engine.env
@@ -80,16 +81,14 @@ jobs:
           git init -q godot-engine/modules/voxel
           git -C godot-engine/modules/voxel fetch -q --depth 1 https://github.com/Zylann/godot_voxel.git "$VOXEL_COMMIT"
           git -C godot-engine/modules/voxel checkout -q --detach FETCH_HEAD
-      - name: Install Vulkan SDK
-        working-directory: godot-engine
+      - name: Install MoltenVK
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
-          misc/scripts/install_vulkan_sdk_macos.sh
-          # The SDK layout changes between versions, so locate MoltenVK instead of relying on Godot's fixed paths.
-          lib=$(find "$HOME/VulkanSDK" -path '*MoltenVK.xcframework/macos-*/libMoltenVK.a' | head -n 1)
-          if [ -z "$lib" ]; then
-            echo "libMoltenVK.a not found"; find "$HOME/VulkanSDK" -maxdepth 4; exit 1
-          fi
-          echo "SCONS_FLAGS=$SCONS_FLAGS vulkan_sdk_path=$(dirname "$(dirname "$lib")")" >> "$GITHUB_ENV"
+          # The Vulkan SDK no longer ships the static MoltenVK.xcframework, so use the MoltenVK release directly.
+          gh release download "$MOLTENVK_VERSION" --repo KhronosGroup/MoltenVK -p MoltenVK-macos.tar -D "$RUNNER_TEMP"
+          tar xf "$RUNNER_TEMP/MoltenVK-macos.tar" -C "$RUNNER_TEMP"
+          echo "SCONS_FLAGS=$SCONS_FLAGS vulkan_sdk_path=$RUNNER_TEMP/MoltenVK/MoltenVK/static/MoltenVK.xcframework" >> "$GITHUB_ENV"
       - name: Build editor
         working-directory: godot-engine
         run: scons platform=macos arch=arm64 target=editor $SCONS_FLAGS
